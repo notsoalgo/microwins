@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MicroWins – Clickable Prototype</title>
+  <style>
+    :root{
+      --bg:#0f111a;
+      --card:#ffffff;
+      --primary:#4f46e5; /* indigo */
+      --accent:#10b981;  /* emerald */
+      --vivid:#f59e0b;   /* amber */
+      --danger:#ef4444;  /* red */
+      --text:#0b1020;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, Apple Color Emoji, Segoe UI Emoji;
+      background: linear-gradient(135deg,#ffffff 0%,#fff1c1 33%,#e0f7ff 66%,#ffffff 100%);
+      color: var(--text);
+    }
+    .app{
+      max-width:420px;
+      margin:0 auto;
+      min-height:100dvh;
+      display:flex;
+      flex-direction:column;
+    }
+    header{
+      padding:20px 20px 8px;
+      display:flex;align-items:center;justify-content:space-between
+    }
+    header .logo{
+      font-weight:800; letter-spacing:.2px; font-size:20px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text; background-clip:text; color:transparent;
+    }
+    .screen{display:none; padding:16px 20px 88px;}
+    .screen.active{display:block; animation:fade .25s ease}
+    @keyframes fade{from{opacity:.0; transform: translateY(6px)} to{opacity:1; transform:none}}
+    h1{font-size:28px; line-height:1.15; margin:12px 0 6px}
+    p.lead{opacity:.8; margin:0 0 18px}
+    .btn{
+      appearance:none; border:0; background:var(--primary); color:white; font-weight:700;
+      padding:14px 16px; border-radius:14px; width:100%; cursor:pointer; box-shadow:0 10px 20px rgba(79,70,229,.25);
+      transition: transform .08s ease, box-shadow .2s ease;
+    }
+    .btn:active{ transform: translateY(1px); box-shadow:0 6px 14px rgba(79,70,229,.25) }
+    .btn.secondary{background:var(--accent); box-shadow:0 10px 20px rgba(16,185,129,.22)}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:999px; background:#000; color:#fff; font-weight:700; font-size:14px}
+    .card{background:var(--card); border-radius:20px; padding:16px; box-shadow:0 10px 30px rgba(16,24,40,.08); margin:10px 0}
+    .stack{display:flex; flex-direction:column; gap:12px}
+    .grid{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+    .option{padding:14px 16px; border-radius:16px; border:2px solid #eef2ff; font-weight:700; cursor:pointer; background:white}
+    .option.active{border-color:var(--primary); outline:3px solid rgba(79,70,229,.18)}
+    nav{
+      position:fixed; left:0; right:0; bottom:0; backdrop-filter: blur(6px);
+      background:rgba(255,255,255,.75); border-top:1px solid rgba(2,6,23,.06);
+    }
+    nav .bar{max-width:420px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr);}
+    nav button{appearance:none; border:0; background:none; padding:14px 6px; font-weight:700; cursor:pointer}
+    .badge{
+      display:inline-block; background:rgba(16,185,129,.12); color:#065f46; padding:6px 10px; border-radius:999px; font-weight:700; font-size:12px
+    }
+    .habit{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:14px; border-radius:16px; background:#ffffff; border:1px solid #eef2ff;
+    }
+    .habit .title{font-weight:800}
+    .streak{display:flex; gap:6px; flex-wrap:wrap}
+    .dot{width:12px; height:12px; border-radius:50%; background:#e5e7eb}
+    .dot.on{background:var(--accent)}
+    .coach-bubble{background:#111827; color:#fff; border-radius:18px; padding:14px 16px; font-weight:600}
+    .choices{display:flex; flex-wrap:wrap; gap:10px}
+    .chip{border:0; background:#111827; color:#fff; border-radius:999px; padding:10px 14px; font-weight:700; cursor:pointer}
+    .small{font-size:12px; opacity:.8}
+    .paywall{display:flex; align-items:center; gap:14px}
+    .price{font-weight:900; font-size:22px}
+    .header-actions{display:flex; gap:8px}
+    .ghost{background:#fff; border:2px solid #000; color:#000}
+    .link{color:var(--primary); font-weight:800; cursor:pointer; text-decoration:underline}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">MicroWins</div>
+      <div class="header-actions">
+        <span id="streakCount" class="badge">🔥 Streak 3</span>
+      </div>
+    </header>
+
+    <!-- Screen: Welcome -->
+    <main id="welcome" class="screen active">
+      <div class="pill">⏱️ 3‑Minute Habits</div>
+      <h1>Start tiny, win daily.</h1>
+      <p class="lead">Bold, vibrant habit builder focused on <b>micro‑actions</b> so you never break the streak.</p>
+      <div class="card">
+        <ul>
+          <li>✅ 3‑minute micro actions</li>
+          <li>🤖 AI habit coach</li>
+          <li>🔥 Streak heatmap</li>
+          <li>💎 Premium challenges</li>
+        </ul>
+      </div>
+      <button class="btn" data-goto="goals">Get Started</button>
+    </main>
+
+    <!-- Screen: Goal selection -->
+    <section id="goals" class="screen">
+      <h1>What are your goals?</h1>
+      <p class="lead">Pick up to three.</p>
+      <div class="grid" id="goalOptions">
+        <div class="option" data-value="Fitness">💪 Fitness</div>
+        <div class="option" data-value="Money">💰 Money</div>
+        <div class="option" data-value="Learning">📚 Learning</div>
+        <div class="option" data-value="Wellness">🧘 Wellness</div>
+        <div class="option" data-value="Productivity">⚡ Productivity</div>
+        <div class="option" data-value="Relationships">❤️ Relationships</div>
+      </div>
+      <div class="card">
+        <p class="small">We’ll convert each goal into small, 3‑minute actions.</p>
+      </div>
+      <button id="continueGoals" class="btn">Continue</button>
+    </section>
+
+    <!-- Screen: Daily actions -->
+    <section id="daily" class="screen">
+      <h1>Today’s Micro Actions</h1>
+      <div class="stack" id="habitsList">
+        <!-- habits injected -->
+      </div>
+      <div class="card">
+        <div class="streak" id="streakDots"></div>
+        <p class="small">Keep your streak alive. Just 1 action per day counts.</p>
+      </div>
+      <div class="grid">
+        <button class="btn secondary" data-goto="coach">Ask AI Coach</button>
+        <button class="btn ghost" data-goto="challenges">Weekly Challenge</button>
+      </div>
+    </section>
+
+    <!-- Screen: AI Coach -->
+    <section id="coach" class="screen">
+      <h1>AI Habit Coach</h1>
+      <div class="card coach-bubble" id="coachMsg">
+        Tell me a habit you’re struggling with.
+      </div>
+      <div class="choices">
+        <button class="chip" data-coach="Break into smaller steps">Break into smaller steps</button>
+        <button class="chip" data-coach="Add a trigger after an existing routine">Add a trigger</button>
+        <button class="chip" data-coach="Suggest a 3‑minute starter">3‑minute starter</button>
+      </div>
+      <div class="card">
+        <p class="small">Tip: Attach your habit to “after coffee” or “after brushing teeth”.</p>
+      </div>
+      <div class="grid">
+        <button class="btn" data-goto="daily">Back to Today</button>
+        <button class="btn ghost" data-goto="paywall">Go Premium</button>
+      </div>
+    </section>
+
+    <!-- Screen: Streak/Insights -->
+    <section id="insights" class="screen">
+      <h1>Streak Heatmap</h1>
+      <div class="card">
+        <div id="heatmap" class="streak" style="gap:8px"></div>
+      </div>
+      <div class="card">
+        <p><b>Core Metric (for judges):</b> Weekly Active MicroWins (total micro‑actions per user per week).</p>
+        <p class="small">Why it matters: measures habit formation, not just opens.</p>
+      </div>
+      <button class="btn" data-goto="daily">Back</button>
+    </section>
+
+    <!-- Screen: Challenges -->
+    <section id="challenges" class="screen">
+      <h1>Weekly Challenge</h1>
+      <div class="card">
+        <p><b>“3×3 Challenge”:</b> Complete 3 micro actions per day for 3 days.</p>
+        <p class="small">Friends can follow your streak card. Social accountability = retention.</p>
+      </div>
+      <button class="btn" data-goto="daily">Join Challenge</button>
+    </section>
+
+    <!-- Screen: Paywall -->
+    <section id="paywall" class="screen">
+      <h1>MicroWins Premium</h1>
+      <div class="card paywall">
+        <div>
+          <div class="price">₹49 / month</div>
+          <p class="small">AI plans • Advanced insights • Challenge vault • Cloud streak backup</p>
+        </div>
+        <button class="btn" data-goto="daily" style="width:auto;white-space:nowrap">Start</button>
+      </div>
+      <div class="card">
+        <p><b>Monetisation:</b> Low-price subscription aligned with daily value. Upsell appears after 3 days streak.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <nav>
+    <div class="bar">
+      <button data-goto="daily">Home</button>
+      <button data-goto="coach">Coach</button>
+      <button data-goto="insights">Streak</button>
+      <button data-goto="paywall">Premium</button>
+    </div>
+  </nav>
+
+  <script>
+    const $ = (q)=>document.querySelector(q);
+    const $$ = (q)=>document.querySelectorAll(q);
+    const screens = $$('.screen');
+    function go(id){
+      screens.forEach(s=>s.classList.toggle('active', s.id===id));
+      window.scrollTo({top:0, behavior:'instant'});
+    }
+    document.body.addEventListener('click', (e)=>{
+      const el = e.target.closest('[data-goto]');
+      if(el){ go(el.dataset.goto); }
+    });
+
+    // Goal selection
+    const goalSel = $('#goalOptions');
+    const chosen = new Set();
+    goalSel.addEventListener('click', (e)=>{
+      const opt = e.target.closest('.option');
+      if(!opt) return;
+      const v = opt.dataset.value;
+      if(chosen.has(v)){ chosen.delete(v); opt.classList.remove('active'); }
+      else if(chosen.size<3){ chosen.add(v); opt.classList.add('active'); }
+    });
+    $('#continueGoals').addEventListener('click', ()=>{
+      seedHabits();
+      go('daily');
+    });
+
+    // Seed habits based on goals
+    function seedHabits(){
+      const list = $('#habitsList');
+      list.innerHTML='';
+      const base = {
+        'Fitness':['Do a 3‑minute stretch','10 air squats','Walk 200 steps'],
+        'Money':['Put ₹10 into savings','Track 1 spend','Open Jar & round‑up'],
+        'Learning':['Read 1 paragraph','Learn 1 new word','Review notes 3 min'],
+        'Wellness':['2 min breathing','Write 1 gratitude line','Drink water'],
+        'Productivity':['Plan top 1 task','Clear 5 emails','2 min desk reset'],
+        'Relationships':['Send 1 thank‑you','Text a friend','Compliment someone']
+      };
+      let picked = Array.from(chosen);
+      if(picked.length===0) picked = ['Fitness','Money','Learning'];
+      const items = picked.flatMap(g=> base[g].slice(0,1));
+      items.forEach(title=>{
+        const div=document.createElement('div');
+        div.className='habit';
+        div.innerHTML = `<div class="title">${title}</div>
+                         <button class="btn" style="width:auto;padding:10px 12px">Done</button>`;
+        div.querySelector('button').addEventListener('click', ()=>{
+          div.style.opacity=.6;
+          incStreakDot();
+        });
+        list.appendChild(div);
+      });
+      renderDots();
+    }
+
+    // Streak dots for the week
+    const dots = [];
+    function renderDots(){
+      const wrap = $('#streakDots');
+      wrap.innerHTML='';
+      for(let i=0;i<7;i++){
+        const d = document.createElement('div');
+        d.className = 'dot' + (i<3 ? ' on' : '');
+        dots[i]=d; wrap.appendChild(d);
+      }
+      renderHeatmap();
+    }
+    function incStreakDot(){
+      const idx = dots.findIndex(d=>!d.classList.contains('on'));
+      if(idx>-1){ dots[idx].classList.add('on'); updateStreakCount(); }
+    }
+    function updateStreakCount(){
+      const count = dots.filter(d=>d.classList.contains('on')).length;
+      $('#streakCount').textContent = '🔥 Streak ' + count;
+    }
+
+    // Coach bubbles
+    document.body.addEventListener('click',(e)=>{
+      const chip = e.target.closest('[data-coach]');
+      if(!chip) return;
+      const tip = chip.dataset.coach;
+      $('#coachMsg').textContent = 'Coach: ' + tip + '. Try it today for 3 minutes.';
+    });
+
+    // Heatmap (simple blocks)
+    function renderHeatmap(){
+      const hm = $('#heatmap'); hm.innerHTML='';
+      for(let i=0;i<28;i++){
+        const b = document.createElement('div'); b.className='dot'; b.style.width='14px'; b.style.height='14px';
+        if(i%5!==0 && Math.random()>.4) b.classList.add('on');
+        hm.appendChild(b);
+      }
+    }
+
+    // Init default
+    seedHabits();
+  </script>
+</body>
+</html>
